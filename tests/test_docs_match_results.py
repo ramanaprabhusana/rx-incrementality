@@ -421,3 +421,26 @@ def test_provenance_hashes_the_replication():
     records = {f["year"]: int(f["rows"]) for f in anticoagulant if f["dataset"].startswith("Open Payments")}
     text = re.sub(r"\s+", " ", (ROOT / REPLICATION).read_text())
     assert f"{records[2019]:,} Open Payments records naming these brands in 2019 to {records[2024]:,} in 2024" in text
+
+
+def test_count_model(est, docs):
+    ppml = json.loads((ROOT / "results/ppml.json").read_text())
+    rows = {r["spec"]: r for r in ppml["estimates"]}
+    ols = rows["log OLS, observed cells (as in estimates.json)"]
+    assert ols["coef"] == pytest.approx(spec(est, "intensive: log claims ~ paid")["coef"], abs=1e-9)
+    table = {
+        "Log claims, observed cells (headline)": ols,
+        "PPML, observed cells": rows["PPML, observed cells"],
+        "PPML, observed cells, controlling for next year's payment":
+            rows["PPML, observed cells + next year's payment"],
+        "PPML, all cells, suppressed cells at 0 claims": rows["PPML, full grid, suppressed cells at 0 claims"],
+        "PPML, all cells, suppressed cells at 10 claims": rows["PPML, full grid, suppressed cells at 10 claims"],
+    }
+    for label, row in table.items():
+        require(docs, f"| {label} | {effect(row)} | {interval(row)} |", RESULTS)
+    zero = rows["PPML, full grid, suppressed cells at 0 claims"]
+    require(docs, f"{int(zero['extra']['n_separated']):,}", RESULTS)
+    assert zero["coef"] > 0 and rows["PPML, full grid, suppressed cells at 10 claims"]["coef"] > 0
+    provenance = json.loads((ROOT / "results/provenance.json").read_text())
+    digest = hashlib.sha256((ROOT / "results/ppml.json").read_bytes()).hexdigest()
+    assert provenance["ppml_sha256"] == digest, "results/ppml.json changed after `make provenance` last ran"

@@ -75,6 +75,7 @@ def main() -> None:
             print(f"  {klass} {y}: hashed")
     est = ROOT / "results" / "estimates.json"
     sens = ROOT / "results" / "sensitivity.json"
+    ppml = ROOT / "results" / "ppml.json"
     replications = {p.stem.removeprefix("replication_"): sha256(p)
                     for p in sorted((ROOT / "results").glob("replication_*.json"))}
     out = {
@@ -82,6 +83,7 @@ def main() -> None:
         "estimates_sha256": sha256(est) if est.exists() else None,
         "sensitivity_sha256": sha256(sens) if sens.exists() else None,
         "replication_sha256": replications,
+        "ppml_sha256": sha256(ppml) if ppml.exists() else None,
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
                         "pandas": pd.__version__, "scipy": scipy.__version__,
                         "platform": platform.platform()},

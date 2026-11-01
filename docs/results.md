@@ -268,6 +268,39 @@ estimate from +4.0% to +4.1%.
 effect using shared-patient networks; a city is far too coarse a proxy to
 contradict that.
 
+### A count model instead of logs
+
+The headline is a regression of log claims, so it uses only cells at or above
+the 11-claim floor and assumes the log of a mean behaves like a mean of logs.
+Santos Silva and Tenreyro (2006) showed that the second assumption fails under
+heteroskedasticity and proposed Poisson pseudo-maximum likelihood (PPML), which
+is consistent for the same multiplicative effect whatever the variance. It also
+takes zero outcomes, so cells below the floor can be kept under an explicit
+rule. The estimator follows Correia, Guimaraes and Zylkin (2020), with the same
+three sets of fixed effects as the headline (`scripts/ppml_real.py`, results in
+`results/ppml.json`, chosen before the first run).
+
+| Specification | Effect | 95% CI |
+| --- | ---: | ---: |
+| Log claims, observed cells (headline) | +4.0% | 3.6 to 4.3% |
+| PPML, observed cells | +3.6% | 3.2 to 4.0% |
+| PPML, observed cells, controlling for next year's payment | +2.1% | 1.6 to 2.5% |
+| PPML, all cells, suppressed cells at 0 claims | +2.5% | 2.0 to 3.0% |
+| PPML, all cells, suppressed cells at 10 claims | +6.4% | 6.1 to 6.8% |
+
+**The count model agrees with the log model.** On the same cells PPML gives
++3.6% against +4.0%, and the falsification control lowers both by a similar
+amount (to +2.1% here, +2.5% in logs). The log model, if anything, overstates
+the effect a little.
+
+**Suppression cannot explain the effect away.** A suppressed cell holds between
+0 and 10 claims, and Part D does not say which. Setting every one of them to 0
+gives +2.5%; setting every one to 10 gives +6.4%. The truth lies between two
+extremes that are both positive and precisely estimated. With zeros, 3,167,577
+cells sit in fixed-effect groups with no claims at all (for example, a
+physician and drug pair that never reaches the floor); they carry no
+information about the effect and drop out, as they must.
+
 ## Heterogeneity
 
 | Group | Effect | 95% CI |
