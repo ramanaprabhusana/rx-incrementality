@@ -20,6 +20,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 README, RESULTS = "README.md", "docs/results.md"
 REPLICATION = "docs/replication-anticoagulants.md"
+PLAIN = "docs/plain-language.md"
 BOTH = (README, RESULTS)
 
 
@@ -36,7 +37,7 @@ def sens():
 @pytest.fixture(scope="module")
 def docs():
     # Collapse whitespace so a number is found even where the prose wraps mid-phrase.
-    names = (*BOTH, "docs/data-sources.md", REPLICATION)
+    names = (*BOTH, "docs/data-sources.md", REPLICATION, PLAIN)
     return {name: re.sub(r"\s+", " ", (ROOT / name).read_text()) for name in names}
 
 
@@ -444,3 +445,22 @@ def test_count_model(est, docs):
     provenance = json.loads((ROOT / "results/provenance.json").read_text())
     digest = hashlib.sha256((ROOT / "results/ppml.json").read_bytes()).hexdigest()
     assert provenance["ppml_sha256"] == digest, "results/ppml.json changed after `make provenance` last ran"
+
+
+def test_plain_language_summary(est, rep, docs):
+    """The non-technical summary quotes the same numbers as the README."""
+    main = spec(est, "intensive: log claims ~ paid")
+    lead = spec(est, "3-way: all three + next year's payment")
+    require(docs, f"about {pct(lead['coef']):.1f}% to {pct(main['coef']):.0f}% more", PLAIN)
+    require(docs, f"says {effect(spec(est, '2-way: physician-year + drug-year'))}", PLAIN)
+    reps = {r["spec"]: r for r in rep["estimates"]}
+    naive, three = reps["2-way: physician-year + drug-year"], reps["3-way: all three"]
+    require(docs, f"from {effect(naive)} to {effect(three)}", PLAIN)
+    require(docs, f"({effect(spec(est, 'class: GLP-1'))})", PLAIN)
+    value = est["payment_value"]["all_years"]
+    head, cons = value["causal"]["headline"], value["causal"]["conservative"]
+    require(docs, f"about ${value['naive_per_payment_dollar']:,.0f} per payment dollar", PLAIN)
+    require(docs, f"about ${cons['per_payment_dollar']:.2f} to ${head['per_payment_dollar']:.2f} per", PLAIN)
+    assert 0.80 <= 1 - pct(main["coef"]) / pct(spec(est, "2-way: physician-year + drug-year")["coef"]) <= 0.86, \
+        "the summary says about five sixths of the raw gap is targeting"
+    assert est["panels"]["physician"]["n_physicians"] >= 10_000, "the summary says tens of thousands of doctors"

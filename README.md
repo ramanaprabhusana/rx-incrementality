@@ -32,6 +32,9 @@ truth.
    The real return is concentrated in 2022 to 2024. Gross of rebates, Medicare
    only.
 
+A short version for readers without a statistics background is in
+[docs/plain-language.md](docs/plain-language.md).
+
 ## Payments and prescribing volume
 
 <picture>
@@ -253,7 +256,8 @@ src/rxinc/
 scripts/          acquisition, estimation, sensitivity, figures, provenance
 tests/            unit tests, plus a check that the documented numbers match results/
 results/          estimates.json, sensitivity.json, replication_anticoagulant.json, provenance.json
-docs/             results, replication, problem, approach, related work, methods, data, simulation
+docs/             plain-language summary, results, replication, problem, approach, related work,
+                  methods, data, simulation
 ```
 
 ## Limitations
