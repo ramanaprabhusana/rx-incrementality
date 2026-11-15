@@ -34,9 +34,10 @@ figures:
 replicate:
 	python3 scripts/replicate_class.py --class anticoagulant
 
-# Count-model robustness (about 25 minutes).
+# Count-model robustness (about 25 minutes for diabetes, 8 for anticoagulants).
 ppml:
 	python3 scripts/ppml_real.py
+	python3 scripts/ppml_real.py --class anticoagulant
 
 provenance:
 	python3 scripts/provenance.py

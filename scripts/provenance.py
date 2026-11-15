@@ -84,6 +84,8 @@ def main() -> None:
         "sensitivity_sha256": sha256(sens) if sens.exists() else None,
         "replication_sha256": replications,
         "ppml_sha256": sha256(ppml) if ppml.exists() else None,
+        "ppml_class_sha256": {p.stem.removeprefix("ppml_"): sha256(p)
+                              for p in sorted((ROOT / "results").glob("ppml_*.json"))},
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
                         "pandas": pd.__version__, "scipy": scipy.__version__,
                         "platform": platform.platform()},

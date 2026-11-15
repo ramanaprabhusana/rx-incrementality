@@ -103,6 +103,29 @@ there the event study shows the effect building after first payment.
   is patients moved from generic warfarin to the promoted drug, which a
   within-physician comparison counts on both sides.
 
+### A count model gives the same answer
+
+The diabetes count-model check (Poisson pseudo-maximum likelihood with the same
+three sets of fixed effects; see [results.md](results.md#a-count-model-instead-of-logs))
+was run on this class with the same code and specifications, chosen before the
+run (`scripts/ppml_real.py --class anticoagulant`, results in
+`results/ppml_anticoagulant.json`).
+
+| Specification | Effect | 95% CI |
+| --- | ---: | ---: |
+| Log claims, observed cells (headline) | +1.9% | 1.6 to 2.3% |
+| PPML, observed cells | +1.8% | 1.4 to 2.2% |
+| PPML, observed cells, controlling for next year's payment | +1.8% | 1.4 to 2.2% |
+| PPML, all cells, suppressed cells at 0 claims | +1.8% | 1.5 to 2.2% |
+| PPML, all cells, suppressed cells at 10 claims | +2.5% | 2.2 to 2.9% |
+
+PPML on the same cells gives +1.8% against the log model's +1.9%, and next year's
+payment leaves it unchanged, as it does in logs. Suppressed cells hold 0 to 10
+claims: setting all of them to 0 gives +1.8%, setting all of them to 10 gives
++2.5%. With zeros, 656,946 cells sit in fixed-effect groups with no claims
+at all and drop out. The smaller effect for this class is not an artefact of
+logs or of the reporting floor.
+
 ## What a payment dollar buys
 
 | Per payment dollar, Medicare gross spending, 2019 to 2024 | Anticoagulants | Diabetes |

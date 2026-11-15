@@ -1,10 +1,12 @@
-"""Count-model robustness: Poisson pseudo-maximum likelihood on the diabetes panel.
+"""Count-model robustness: Poisson pseudo-maximum likelihood on a drug class panel.
 
-    python3 scripts/ppml_real.py                 # full run
-    python3 scripts/ppml_real.py --sample 0.05   # dry run on 5% of prescribers
+    python3 scripts/ppml_real.py                          # diabetes, full run
+    python3 scripts/ppml_real.py --sample 0.05            # dry run on 5% of prescribers
+    python3 scripts/ppml_real.py --class anticoagulant    # the replication class
 
-Writes ``results/ppml.json``. The log-linear estimates in
-``results/estimates.json`` are untouched.
+Writes ``results/ppml.json`` for diabetes and ``results/ppml_<class>.json`` for
+any other class. The log-linear estimates in ``results/estimates.json`` and
+``results/replication_<class>.json`` are untouched.
 
 The primary estimate is a log-linear regression on cells at or above Part D's
 11-claim floor. Two things could bias it: heteroskedasticity, which makes the
@@ -16,6 +18,7 @@ at 10. If the payment effect has the same sign and similar size at both
 extremes, suppression does not drive it.
 
 Every specification here is round 6: chosen before this script was first run.
+The other classes run the same specifications with the same code, unchanged.
 """
 
 from __future__ import annotations
@@ -50,12 +53,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", type=float, default=1.0)
     ap.add_argument("--op-dir", default="data/raw")
-    ap.add_argument("--out", default="results/ppml.json")
+    ap.add_argument("--class", dest="klass", default="diabetes")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
+    klass = args.klass
+    out_rel = args.out or ("results/ppml.json" if klass == "diabetes" else f"results/ppml_{klass}.json")
 
     t0 = time.time()
-    claims, attrs = load_part_d([ROOT / f"data/raw/diabetes_dy{y}.csv" for y in YEARS])
-    pay = load_payments({y: ROOT / args.op_dir / f"openpayments_diabetes_{y}.csv" for y in YEARS})
+    claims, attrs = load_part_d([ROOT / f"data/raw/{klass}_dy{y}.csv" for y in YEARS], klass=klass)
+    pay = load_payments({y: ROOT / args.op_dir / f"openpayments_{klass}_{y}.csv" for y in YEARS}, klass=klass)
     peak = claims.groupby(["family", "year"])["claims"].sum().groupby("family").max()
     families = sorted(peak[peak >= MIN_FAMILY_PEAK_CLAIMS].index)
     if args.sample < 1.0:
@@ -78,7 +84,8 @@ def main() -> int:
               f"[{time.time()-t0:.0f}s]", flush=True)
 
     obs = phys[phys["any_rx"] == 1]
-    record("log OLS, observed cells (as in estimates.json)",
+    source = "estimates.json" if klass == "diabetes" else f"replication_{klass}.json"
+    record(f"log OLS, observed cells (as in {source})",
            triple_diff(obs, outcome="log_rx", treatment="pay_any", absorb=THREE_WAY), "ols")
     record("PPML, observed cells",
            ppml_hdfe(obs, outcome="claims", treatment="pay_any", absorb=THREE_WAY), "ppml")
@@ -94,11 +101,11 @@ def main() -> int:
                note="bound: a suppressed cell holds 0 to 10 claims")
         del grid
 
-    out = {"generated": time.strftime("%Y-%m-%d"), "sample": args.sample,
+    out = {"generated": time.strftime("%Y-%m-%d"), "class": klass, "sample": args.sample,
            "rounds": {"6": "count-model robustness, chosen before the first run"},
            "panel": {"n_rows": int(len(phys)), "n_observed": int(phys.any_rx.sum())},
            "estimates": results}
-    path = ROOT / args.out
+    path = ROOT / out_rel
     path.write_text(json.dumps(out, indent=2, default=float))
     print(f"wrote {path.relative_to(ROOT)}  total {time.time()-t0:.0f}s", flush=True)
     return 0

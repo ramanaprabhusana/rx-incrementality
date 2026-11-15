@@ -1,0 +1,102 @@
+{
+  "generated": "2026-11-08",
+  "class": "anticoagulant",
+  "sample": 1.0,
+  "rounds": {
+    "6": "count-model robustness, chosen before the first run"
+  },
+  "panel": {
+    "n_rows": 2544336,
+    "n_observed": 1531826
+  },
+  "estimates": [
+    {
+      "spec": "log OLS, observed cells (as in replication_anticoagulant.json)",
+      "round": 6,
+      "kind": "ols",
+      "coef": 0.01928550776169235,
+      "se": 0.001667039218690958,
+      "ci_low": 0.01601811089305807,
+      "ci_high": 0.022552904630326626,
+      "pct": 1.9472674431750159,
+      "n_obs": 1531826,
+      "n_clusters": 106014,
+      "extra": {},
+      "note": ""
+    },
+    {
+      "spec": "PPML, observed cells",
+      "round": 6,
+      "kind": "ppml",
+      "coef": 0.017790363788245743,
+      "se": 0.001868214155976798,
+      "ci_low": 0.014128664042531219,
+      "ci_high": 0.021452063533960265,
+      "pct": 1.7949554931689482,
+      "n_obs": 1531826,
+      "n_clusters": 106014,
+      "extra": {
+        "n_separated": 0.0,
+        "n_zero": 0.0,
+        "iterations": 6.0
+      },
+      "note": ""
+    },
+    {
+      "spec": "PPML, observed cells + next year's payment",
+      "round": 6,
+      "kind": "ppml",
+      "coef": 0.018080560724935538,
+      "se": 0.0019510399636955662,
+      "ci_low": 0.014256522396092229,
+      "ci_high": 0.021904599053778846,
+      "pct": 1.8245003641317314,
+      "n_obs": 1292827,
+      "n_clusters": 106014,
+      "extra": {
+        "n_separated": 0.0,
+        "n_zero": 0.0,
+        "iterations": 5.0,
+        "pay_any_lead": 0.0012749697380280373,
+        "pay_any_lead_se": 0.0020138529247648064
+      },
+      "note": "falsification: next year's payment should not predict this year's claims"
+    },
+    {
+      "spec": "PPML, full grid, suppressed cells at 0 claims",
+      "round": 6,
+      "kind": "ppml",
+      "coef": 0.018269171732059924,
+      "se": 0.0019156621597754722,
+      "ci_low": 0.014514473898899998,
+      "ci_high": 0.022023869565219848,
+      "pct": 1.843707396967309,
+      "n_obs": 1887390,
+      "n_clusters": 106014,
+      "extra": {
+        "n_separated": 656946.0,
+        "n_zero": 355564.0,
+        "iterations": 7.0
+      },
+      "note": "bound: a suppressed cell holds 0 to 10 claims"
+    },
+    {
+      "spec": "PPML, full grid, suppressed cells at 10 claims",
+      "round": 6,
+      "kind": "ppml",
+      "coef": 0.02492396543682534,
+      "se": 0.0017176087589031257,
+      "ci_low": 0.021557452269375214,
+      "ci_high": 0.028290478604275464,
+      "pct": 2.5237164100852194,
+      "n_obs": 2544336,
+      "n_clusters": 106014,
+      "extra": {
+        "n_separated": 0.0,
+        "n_zero": 0.0,
+        "iterations": 6.0
+      },
+      "note": "bound: a suppressed cell holds 0 to 10 claims"
+    }
+  ]
+}

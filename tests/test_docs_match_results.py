@@ -447,6 +447,31 @@ def test_count_model(est, docs):
     assert provenance["ppml_sha256"] == digest, "results/ppml.json changed after `make provenance` last ran"
 
 
+
+def test_count_model_replication(rep, docs):
+    ppml = json.loads((ROOT / "results/ppml_anticoagulant.json").read_text())
+    assert ppml["class"] == "anticoagulant"
+    rows = {r["spec"]: r for r in ppml["estimates"]}
+    ols = rows["log OLS, observed cells (as in replication_anticoagulant.json)"]
+    headline = [r for r in rep["estimates"] if r["spec"] == "intensive: log claims ~ paid"][0]
+    assert ols["coef"] == pytest.approx(headline["coef"], abs=1e-9)
+    table = {
+        "Log claims, observed cells (headline)": ols,
+        "PPML, observed cells": rows["PPML, observed cells"],
+        "PPML, observed cells, controlling for next year's payment":
+            rows["PPML, observed cells + next year's payment"],
+        "PPML, all cells, suppressed cells at 0 claims": rows["PPML, full grid, suppressed cells at 0 claims"],
+        "PPML, all cells, suppressed cells at 10 claims": rows["PPML, full grid, suppressed cells at 10 claims"],
+    }
+    for label, row in table.items():
+        require(docs, f"| {label} | {effect(row)} | {interval(row)} |", REPLICATION)
+    zero = rows["PPML, full grid, suppressed cells at 0 claims"]
+    require(docs, f"{int(zero['extra']['n_separated']):,} cells", REPLICATION)
+    assert all(r["coef"] > 0 for r in table.values())
+    provenance = json.loads((ROOT / "results/provenance.json").read_text())
+    digest = hashlib.sha256((ROOT / "results/ppml_anticoagulant.json").read_bytes()).hexdigest()
+    assert provenance["ppml_class_sha256"]["anticoagulant"] == digest, "rerun `make provenance`"
+
 def test_plain_language_summary(est, rep, docs):
     """The non-technical summary quotes the same numbers as the README."""
     main = spec(est, "intensive: log claims ~ paid")
