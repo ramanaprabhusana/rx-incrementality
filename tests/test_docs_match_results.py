@@ -489,3 +489,30 @@ def test_plain_language_summary(est, rep, docs):
     assert 0.80 <= 1 - pct(main["coef"]) / pct(spec(est, "2-way: physician-year + drug-year")["coef"]) <= 0.86, \
         "the summary says about five sixths of the raw gap is targeting"
     assert est["panels"]["physician"]["n_physicians"] >= 10_000, "the summary says tens of thousands of doctors"
+
+
+def test_leave_one_out(est, docs):
+    loo = json.loads((ROOT / "results/leave_one_out.json").read_text())
+    headline = spec(est, "intensive: log claims ~ paid")
+    assert loo["full"]["coef"] == pytest.approx(headline["coef"], abs=1e-9)
+    assert loo["full"]["n_obs"] == headline["n_obs"]
+    drugs = sorted(loo["without_drug"], key=lambda r: r["coef"])
+    assert len(drugs) == 15 and len(loo["without_year"]) == 6
+    low, high = drugs[0], drugs[-1]
+    rows = {"Nothing (headline)": loo["full"],
+            f"{low['dropped'].title()} (lowest of the 15 families)": low,
+            f"{high['dropped'].title()} (highest of the 15 families)": high,
+            **{str(r["dropped"]): r for r in loo["without_year"]}}
+    for label, row in rows.items():
+        require(docs, f"| {label} | {effect(row)} | {interval(row)} | {row['n_obs']:,} |", RESULTS)
+    by_year = {r["dropped"]: r for r in loo["without_year"]}
+    others = [by_year[y] for y in by_year if y != 2024]
+    require(docs, f"between {effect(low)} and {effect(high)}", RESULTS)
+    require(docs, f"leaves {effect(min(others, key=lambda r: r['coef']))} to "
+                  f"{effect(max(others, key=lambda r: r['coef']))}", RESULTS)
+    control = spec(est, "3-way: all three + next year's payment")
+    assert control["n_obs"] == by_year[2024]["n_obs"]
+    require(docs, f"coefficient {control['coef']:.4f}, against {by_year[2024]['coef']:.4f}", RESULTS)
+    provenance = json.loads((ROOT / "results/provenance.json").read_text())
+    digest = hashlib.sha256((ROOT / "results/leave_one_out.json").read_bytes()).hexdigest()
+    assert provenance["leave_one_out_sha256"] == digest, "rerun `make provenance`"

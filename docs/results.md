@@ -301,6 +301,38 @@ cells sit in fixed-effect groups with no claims at all (for example, a
 physician and drug pair that never reaches the floor); they carry no
 information about the effect and drop out, as they must.
 
+### Leaving out one drug or one year
+
+The headline pools 15 drug families over six years, so one of them could be
+carrying it. As a routine influence check, the headline regression was rerun
+without each family and without each year in turn, with nothing else changed
+(`scripts/leave_one_out.py`, results in `results/leave_one_out.json`, chosen
+before the first run).
+
+| Left out | Effect | 95% CI | Cells |
+| --- | ---: | ---: | ---: |
+| Nothing (headline) | +4.0% | 3.6 to 4.3% | 1,813,546 |
+| 2019 | +4.1% | 3.7 to 4.4% | 1,579,948 |
+| 2020 | +4.2% | 3.9 to 4.6% | 1,553,695 |
+| 2021 | +4.5% | 4.1 to 4.9% | 1,531,496 |
+| 2022 | +4.3% | 3.9 to 4.7% | 1,504,239 |
+| 2023 | +4.3% | 3.9 to 4.7% | 1,456,659 |
+| 2024 | +2.5% | 2.1 to 2.9% | 1,441,693 |
+| Farxiga (lowest of the 15 families) | +3.1% | 2.8 to 3.5% | 1,652,283 |
+| Jardiance (highest of the 15 families) | +4.6% | 4.2 to 4.9% | 1,526,181 |
+
+**No single drug carries the effect.** It stays between +3.1% and +4.6% whichever
+family is removed.
+
+**2024 matters, and that changes how the next-year control reads.** Removing any
+other year leaves +4.1% to +4.5%; removing 2024 gives +2.5%. The specification
+controlling for next year's payment cannot use 2024, because 2025 payments are
+not in the data, so it runs on exactly these 1,441,693 cells. It also gives +2.5%
+(coefficient 0.0250, against 0.0247 here without the control). The fall from
++4.0% to +2.5% therefore comes from the change of sample, and adding the control
+on the same cells moves the estimate by almost nothing. This check does not show
+why 2024 differs.
+
 ## Heterogeneity
 
 | Group | Effect | 95% CI |

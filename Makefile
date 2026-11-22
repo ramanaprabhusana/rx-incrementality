@@ -1,4 +1,4 @@
-.PHONY: install test demo data data-anticoagulant reproduce estimate sensitivity figures replicate ppml provenance clean
+.PHONY: install test demo data data-anticoagulant reproduce estimate sensitivity figures replicate ppml leave-one-out provenance clean
 
 install:
 	python3 -m pip install -e ".[dev]"
@@ -20,7 +20,7 @@ data-anticoagulant:
 	CLASS=anticoagulant ./scripts/stream_all_years.sh 2019 2020 2021 2022 2023 2024
 
 # Everything downstream of the data, in dependency order.
-reproduce: estimate sensitivity figures replicate ppml provenance
+reproduce: estimate sensitivity figures replicate ppml leave-one-out provenance
 
 estimate:
 	python3 scripts/estimate_real.py
@@ -38,6 +38,9 @@ replicate:
 ppml:
 	python3 scripts/ppml_real.py
 	python3 scripts/ppml_real.py --class anticoagulant
+
+leave-one-out:
+	python3 scripts/leave_one_out.py
 
 provenance:
 	python3 scripts/provenance.py

@@ -76,6 +76,7 @@ def main() -> None:
     est = ROOT / "results" / "estimates.json"
     sens = ROOT / "results" / "sensitivity.json"
     ppml = ROOT / "results" / "ppml.json"
+    loo = ROOT / "results" / "leave_one_out.json"
     replications = {p.stem.removeprefix("replication_"): sha256(p)
                     for p in sorted((ROOT / "results").glob("replication_*.json"))}
     out = {
@@ -86,6 +87,7 @@ def main() -> None:
         "ppml_sha256": sha256(ppml) if ppml.exists() else None,
         "ppml_class_sha256": {p.stem.removeprefix("ppml_"): sha256(p)
                               for p in sorted((ROOT / "results").glob("ppml_*.json"))},
+        "leave_one_out_sha256": sha256(loo) if loo.exists() else None,
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
                         "pandas": pd.__version__, "scipy": scipy.__version__,
                         "platform": platform.platform()},

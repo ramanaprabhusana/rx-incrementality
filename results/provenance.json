@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-08",
+  "generated": "2026-11-18",
   "estimates_sha256": "6424b8400c70addba864b13c40d7255b08108094370ceb6672fab5a706c273c5",
   "sensitivity_sha256": "b4150c65c56784075e7cfa3691760141b13d88c2f9b165b23dfb2e8f21dd27de",
   "replication_sha256": {
@@ -9,6 +9,7 @@
   "ppml_class_sha256": {
     "anticoagulant": "fb6b897081c3c58f6753f4f8a20d4de40a1a4834b57a7504b60b7f55cf4adeb2"
   },
+  "leave_one_out_sha256": "ba0349325183fdd6e0b3b5f3274fbcf84b1605747f2b571c1ef82e8838b86684",
   "environment": {
     "python": "3.14.6",
     "numpy": "2.4.6",
