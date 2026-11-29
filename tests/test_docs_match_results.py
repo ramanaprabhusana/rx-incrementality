@@ -472,6 +472,40 @@ def test_count_model_replication(rep, docs):
     digest = hashlib.sha256((ROOT / "results/ppml_anticoagulant.json").read_bytes()).hexdigest()
     assert provenance["ppml_class_sha256"]["anticoagulant"] == digest, "rerun `make provenance`"
 
+def test_leave_one_out_replication(rep, docs):
+    loo = json.loads((ROOT / "results/leave_one_out_anticoagulant.json").read_text())
+    assert loo["class"] == "anticoagulant"
+    headline = [r for r in rep["estimates"] if r["spec"] == "intensive: log claims ~ paid"][0]
+    assert loo["full"]["coef"] == pytest.approx(headline["coef"], abs=1e-9)
+    assert loo["full"]["n_obs"] == headline["n_obs"]
+    assert len(loo["without_drug"]) == 4 and len(loo["without_year"]) == 6
+    rows = {"Nothing (headline)": loo["full"],
+            **{r["dropped"].title(): r for r in loo["without_drug"]},
+            **{str(r["dropped"]): r for r in loo["without_year"]}}
+    for label, row in rows.items():
+        require(docs, f"| {label} | {effect(row)} | {interval(row)} | {row['n_obs']:,} |", REPLICATION)
+    drugs = sorted(loo["without_drug"], key=lambda r: r["coef"])
+    assert all(r["coef"] > 0 for r in drugs)
+    require(docs, f"ranges from {effect(drugs[0])} to {effect(drugs[-1])}", REPLICATION)
+    by_year = {r["dropped"]: r for r in loo["without_year"]}
+    by_spec = {r["spec"]: r for r in rep["estimates"]}
+    control = by_spec["3-way: all three + next year's payment"]
+    assert control["n_obs"] == by_year[2024]["n_obs"]
+    require(docs, f"gives {effect(control)} (coefficient {control['coef']:.4f}, against "
+                  f"{by_year[2024]['coef']:.4f} here)", REPLICATION)
+    warfarin = [r for r in drugs if r["dropped"] == "WARFARIN"][0]
+    promoted = by_spec["promoted drugs only (excluding warfarin)"]
+    assert warfarin["n_obs"] == promoted["n_obs"]
+    assert warfarin["coef"] == pytest.approx(promoted["coef"], abs=1e-9)
+    others = [by_year[y] for y in by_year if y not in (2019,)]
+    assert min(others, key=lambda r: r["coef"])["coef"] > by_year[2019]["coef"]
+    require(docs, f"leave {effect(min(others, key=lambda r: r['coef']))} to "
+                  f"{effect(max(others, key=lambda r: r['coef']))}", REPLICATION)
+    provenance = json.loads((ROOT / "results/provenance.json").read_text())
+    digest = hashlib.sha256((ROOT / "results/leave_one_out_anticoagulant.json").read_bytes()).hexdigest()
+    assert provenance["leave_one_out_class_sha256"]["anticoagulant"] == digest, "rerun `make provenance`"
+
+
 def test_plain_language_summary(est, rep, docs):
     """The non-technical summary quotes the same numbers as the README."""
     main = spec(est, "intensive: log claims ~ paid")

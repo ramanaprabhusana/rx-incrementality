@@ -41,6 +41,7 @@ ppml:
 
 leave-one-out:
 	python3 scripts/leave_one_out.py
+	python3 scripts/leave_one_out.py --class anticoagulant
 
 provenance:
 	python3 scripts/provenance.py

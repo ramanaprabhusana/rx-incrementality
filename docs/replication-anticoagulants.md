@@ -126,6 +126,39 @@ claims: setting all of them to 0 gives +1.8%, setting all of them to 10 gives
 at all and drop out. The smaller effect for this class is not an artefact of
 logs or of the reporting floor.
 
+### Leaving out one drug or one year
+
+The diabetes influence check (see [results.md](results.md#leaving-out-one-drug-or-one-year))
+was run on this class with the same code, chosen before the run
+(`scripts/leave_one_out.py --class anticoagulant`, results in
+`results/leave_one_out_anticoagulant.json`).
+
+| Left out | Effect | 95% CI | Cells |
+| --- | ---: | ---: | ---: |
+| Nothing (headline) | +1.9% | 1.6 to 2.3% | 1,531,826 |
+| Eliquis | +4.3% | 3.6 to 4.9% | 941,648 |
+| Pradaxa | +1.3% | 0.9 to 1.6% | 1,458,708 |
+| Warfarin | +1.3% | 1.0 to 1.7% | 1,112,531 |
+| Xarelto | +2.7% | 2.2 to 3.3% | 1,082,591 |
+| 2019 | +0.9% | 0.5 to 1.2% | 1,268,564 |
+| 2020 | +2.3% | 2.0 to 2.7% | 1,266,512 |
+| 2021 | +2.4% | 2.0 to 2.8% | 1,270,676 |
+| 2022 | +2.2% | 1.8 to 2.5% | 1,275,497 |
+| 2023 | +1.9% | 1.6 to 2.3% | 1,285,054 |
+| 2024 | +1.8% | 1.5 to 2.2% | 1,292,827 |
+
+**With four families, the drug mix matters.** The effect stays positive whichever
+family is removed, but it ranges from +1.3% to +4.3%. Removing Eliquis, the
+largest family, more than doubles it; removing warfarin gives the same +1.3% as
+the promoted drugs only row above, because it is the same sample.
+
+**2024 does not drive this class.** Removing 2024 gives +1.8%, and the
+specification controlling for next year's payment, which runs on the same
+1,292,827 cells, gives +1.9% (coefficient 0.0183, against 0.0182 here). Unlike
+diabetes, the next-year control here is close to the headline because 2024 is
+not unusual. Removing 2019 instead lowers the effect to +0.9%; the other years
+leave +1.8% to +2.4%. This check does not show why 2019 differs.
+
 ## What a payment dollar buys
 
 | Per payment dollar, Medicare gross spending, 2019 to 2024 | Anticoagulants | Diabetes |

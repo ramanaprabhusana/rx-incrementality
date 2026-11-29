@@ -88,6 +88,8 @@ def main() -> None:
         "ppml_class_sha256": {p.stem.removeprefix("ppml_"): sha256(p)
                               for p in sorted((ROOT / "results").glob("ppml_*.json"))},
         "leave_one_out_sha256": sha256(loo) if loo.exists() else None,
+        "leave_one_out_class_sha256": {p.stem.removeprefix("leave_one_out_"): sha256(p)
+                                       for p in sorted((ROOT / "results").glob("leave_one_out_*.json"))},
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
                         "pandas": pd.__version__, "scipy": scipy.__version__,
                         "platform": platform.platform()},
