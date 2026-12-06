@@ -135,6 +135,7 @@ line). Sign restrictions ("the trend only rises", "the bias is only positive")
 change nothing: they constrain the side that does not matter here.
 
 Full results, robustness and caveats: **[docs/results.md](docs/results.md)**.
+Every robustness check in one table: [docs/robustness.md](docs/robustness.md).
 
 ## Why this design: simulated ground truth first
 

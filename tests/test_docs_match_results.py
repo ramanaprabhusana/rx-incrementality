@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 README, RESULTS = "README.md", "docs/results.md"
 REPLICATION = "docs/replication-anticoagulants.md"
 PLAIN = "docs/plain-language.md"
+ROBUST = "docs/robustness.md"
 BOTH = (README, RESULTS)
 
 
@@ -37,7 +38,7 @@ def sens():
 @pytest.fixture(scope="module")
 def docs():
     # Collapse whitespace so a number is found even where the prose wraps mid-phrase.
-    names = (*BOTH, "docs/data-sources.md", REPLICATION, PLAIN)
+    names = (*BOTH, "docs/data-sources.md", REPLICATION, PLAIN, ROBUST)
     return {name: re.sub(r"\s+", " ", (ROOT / name).read_text()) for name in names}
 
 
@@ -550,3 +551,43 @@ def test_leave_one_out(est, docs):
     provenance = json.loads((ROOT / "results/provenance.json").read_text())
     digest = hashlib.sha256((ROOT / "results/leave_one_out.json").read_bytes()).hexdigest()
     assert provenance["leave_one_out_sha256"] == digest, "rerun `make provenance`"
+
+
+def test_robustness_summary(est, rep, docs):
+    """The one-page summary quotes the same robustness figures as the two results pages."""
+    def ppml(name):
+        return {r["spec"]: r for r in json.loads((ROOT / f"results/{name}.json").read_text())["estimates"]}
+
+    def loo(name):
+        data = json.loads((ROOT / f"results/{name}.json").read_text())
+        return [sorted(data[k], key=lambda r: r["coef"]) for k in ("without_drug", "without_year")]
+
+    def span(rows):
+        return f"{effect(rows[0])} to {effect(rows[-1])}"
+
+    reps = {r["spec"]: r for r in rep["estimates"]}
+    diab_ppml, anti_ppml = ppml("ppml"), ppml("ppml_anticoagulant")
+    diab_loo, anti_loo = loo("leave_one_out"), loo("leave_one_out_anticoagulant")
+    lead = "3-way: all three + next year's payment"
+    rows = {
+        "Log claims, observed cells (headline)":
+            (spec(est, "intensive: log claims ~ paid"), reps["intensive: log claims ~ paid"]),
+        "Log claims, controlling for next year's payment": (spec(est, lead), reps[lead]),
+    }
+    for label, key in {
+        "PPML, observed cells": "PPML, observed cells",
+        "PPML, observed cells, controlling for next year's payment": "PPML, observed cells + next year's payment",
+        "PPML, all cells, suppressed cells at 0 claims": "PPML, full grid, suppressed cells at 0 claims",
+        "PPML, all cells, suppressed cells at 10 claims": "PPML, full grid, suppressed cells at 10 claims",
+    }.items():
+        rows[label] = (diab_ppml[key], anti_ppml[key])
+    for label, (diab, anti) in rows.items():
+        assert diab["coef"] > 0 and anti["coef"] > 0, "the summary says every estimate is positive"
+        require(docs, f"| {label} | {effect(diab)} | {effect(anti)} |", ROBUST)
+    for i, label in enumerate(("Leave one drug family out (range)", "Leave one year out (range)")):
+        assert diab_loo[i][0]["coef"] > 0 and anti_loo[i][0]["coef"] > 0
+        require(docs, f"| {label} | {span(diab_loo[i])} | {span(anti_loo[i])} |", ROBUST)
+    assert diab_loo[1][0]["dropped"] == 2024 and anti_loo[1][0]["dropped"] == 2019
+    assert effect(diab_loo[1][0]) == effect(spec(est, lead))
+    require(docs, f"diabetes estimate to {effect(spec(est, lead))}", ROBUST)
+    require(docs, "docs/robustness.md", README)
